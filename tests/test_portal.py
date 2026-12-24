@@ -124,6 +124,69 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(self.post("/submit/q4/photo").status_code, 404)
         self.assertEqual(self.client.get("/", base_url="http://untrusted.example").status_code, 400)
 
+    def test_production_callback_and_host(self):
+        config = dict(self.config, DISCORD_REDIRECT_URI="https://jet.uiucirs.com/auth/discord/callback")
+        site = create_app(portal=True, config=config)
+        client = site.test_client()
+        self.assertTrue(site.config["SESSION_COOKIE_SECURE"])
+        self.assertEqual(client.get("/", base_url="https://jet.uiucirs.com").status_code, 200)
+        self.assertEqual(client.get("/", base_url="https://evil.example").status_code, 400)
+        self.assertEqual(client.get("/auth/discord", base_url="https://jet.uiucirs.com").status_code, 302)
+        for uri in ("http://jet.uiucirs.com/auth/discord/callback",
+                    "https://jet.uiucirs.com.evil.example/auth/discord/callback",
+                    "https://jet.uiucirs.com/auth/discord/callback?x=1"):
+            with self.subTest(uri=uri), self.assertRaises(RuntimeError):
+                create_app(portal=True, config=dict(config, DISCORD_REDIRECT_URI=uri))
+
+    def test_deadline_closes_upload_and_confirm_but_allows_sign_out(self):
+        self.sign_in()
+        with patch("portal.submissions_closed", return_value=True):
+            page = self.client.get("/submit/").text
+            self.assertIn("Submissions are closed", page)
+            self.assertNotIn('id="scores"', page)
+            self.assertEqual(self.post("/submit/q1/photo").status_code, 403)
+            self.assertEqual(self.post("/submit/confirm").status_code, 403)
+            self.assertEqual(self.post("/auth/logout").status_code, 303)
+
+    def test_deadline_boundary(self):
+        from datetime import datetime, timezone
+        from portal import submissions_closed
+        with patch("portal.datetime") as clock:
+            clock.now.return_value = datetime(2027, 1, 17, 7, 59, 59, tzinfo=timezone.utc)
+            self.assertFalse(submissions_closed())
+            clock.now.return_value = datetime(2027, 1, 17, 8, 0, tzinfo=timezone.utc)
+            self.assertTrue(submissions_closed())
+
+    def test_staff_review_permissions_bans_and_removal(self):
+        self.site.config["ADMIN_IDS"] = {"111"}
+        self.sign_in()
+        data = self.submission()
+        self.assertEqual(self.post("/submit/confirm", **data).status_code, 200)
+        player = "9876543211234567"
+        photo = data["q1_photo"]
+        for url in ("/staff-review/", f"/staff-review/photo/{photo}", f"/staff-review/remove/{photo}"):
+            self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.post("/staff-review/ban", discord_id=player, action="ban").status_code, 403)
+        self.sign_in("111")
+        self.assertEqual(self.client.get("/staff-review/").status_code, 200)
+        self.assertEqual(self.client.get(f"/staff-review/photo/{photo}").status_code, 200)
+        self.assertEqual(self.client.post("/staff-review/ban", data={"discord_id": player, "action": "ban"}).status_code, 403)
+        self.assertEqual(self.post("/staff-review/ban", discord_id=player, action="ban").status_code, 303)
+        self.sign_in(player)
+        self.assertEqual(self.post("/submit/q1/photo").status_code, 403)
+        self.assertEqual(self.post("/submit/confirm").status_code, 403)
+        self.assertIn("Test pilot", self.client.get("/leaderboard/").text)
+        self.sign_in("111")
+        self.assertEqual(self.client.get(f"/staff-review/remove/{photo}").status_code, 200)
+        self.assertEqual(self.post(f"/staff-review/remove/{photo}").status_code, 303)
+        self.assertEqual(self.client.get(f"/staff-review/photo/{photo}").status_code, 404)
+        self.assertNotIn("Test pilot", self.client.get("/leaderboard/").text)
+        self.assertEqual(self.post("/staff-review/ban", discord_id=player, action="unban").status_code, 303)
+        with self.site.app_context():
+            self.assertFalse(storage.is_banned(player))
+            actions = [row[0] for row in storage.db().execute("SELECT action FROM admin_audit ORDER BY id")]
+            self.assertEqual(actions, ["ban", "remove_result", "unban"])
+
     def test_chart_covers_on_overview_and_submission_form(self):
         self.sign_in()
         for client in (self.visitor, self.client):

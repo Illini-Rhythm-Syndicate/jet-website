@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Staff review — J.E.T.{% endblock %}
+{% block content %}
+<div class="wrap leaderboard-wrap">
+  <h1>Staff review</h1>
+  <p>Private: photos and Discord IDs are for authorized staff only.</p>
+  <h2>Confirmed results</h2>
+  {% for result in players %}
+    <section class="portal-panel">
+      <h3>{{ result.name }} · {{ charts[result.slot].title }}</h3>
+      <p>Discord ID: {{ result.discord_id }} · Achievement: {{ '%.4f'|format(result.achievement / 10000) }}% · DX: {{ result.dx_score }}</p>
+      <p><a href="{{ url_for('admin.photo', photo_id=result.photo_id) }}" target="_blank" rel="noopener">View photo</a>
+      · <a href="{{ url_for('admin.remove', photo_id=result.photo_id) }}">Remove result</a></p>
+    </section>
+  {% else %}<p>No confirmed results.</p>{% endfor %}
+  <h2>Submission bans</h2>
+  <p>Bans prevent future uploads and confirmations; existing results remain until removed.</p>
+  <form method="post" action="{{ url_for('admin.ban') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <input type="hidden" name="action" value="ban">
+    <label>Discord user ID <input name="discord_id" inputmode="numeric" pattern="[0-9]{1,20}" required></label>
+    <button type="submit">Ban from submitting</button>
+  </form>
+  <ul>
+    {% for ban in bans %}
+      <li>{{ ban.discord_id }}
+        <form method="post" action="{{ url_for('admin.ban') }}">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <input type="hidden" name="discord_id" value="{{ ban.discord_id }}">
+          <input type="hidden" name="action" value="unban">
+          <button type="submit">Remove ban</button>
+        </form>
+      </li>
+    {% else %}<li>No submission bans.</li>{% endfor %}
+  </ul>
+  <p><a href="{{ url_for('leaderboard') }}">Leaderboard</a></p>
+</div>
+{% endblock %}

@@ -6,7 +6,7 @@
     {{ chart_cover(chart) }}
     <div>
       <h3{% if chart.slot == 'q1' %} lang="ja"{% endif %}>{{ chart.title }}</h3>
-      <span>MASTER {{ chart.level }} · {{ chart.kind }}</span>
+      <span>MASTER {{ chart.level }} · {{ 'STD' if chart.kind == 'Standard' else chart.kind }}</span>
     </div>
   </div>
 {% endmacro %}
@@ -20,13 +20,14 @@
     {% for message in get_flashed_messages() %}
       <p class="portal-message error" role="alert">{{ message }}</p>
     {% endfor %}
+    <p class="portal-message">Qualifier submissions {% if closed %}closed{% else %}close{% endif %} January 17, 2027 at 2:00 a.m. CST.</p>
     {% if not session.discord_id %}
       <div class="portal-panel sign-in">
         <section>
           <h2 class="section-title">Qualifier Submission</h2>
           <p>You can submit to the qualifiers through this portal.</p>
           <p>You will need a high-resolution photo of each of your scores, showing your player name, the chart, your achievement rate, and DX score.</p>
-          <p>You can resubmit as many times as you'd like until January 16, 2027.</p>
+          {% if not closed %}<p>You can resubmit as many times as you'd like before the deadline.</p>{% endif %}
           <a class="discord-login" href="{{ url_for('auth.login') }}">{{ icon('discord', 24) }} Sign in with Discord</a>
         </section>
         <section class="chart-list">
@@ -44,6 +45,9 @@
             <button class="text-button">Sign out</button>
           </form>
         </div>
+        {% if closed %}
+        <p>Submissions are closed. Your confirmed results remain on the leaderboard.</p>
+        {% else %}
         <noscript>Enable JavaScript to upload and review your scores.</noscript>
         <form id="scores" method="post" action="{{ url_for('portal.confirm') }}">
           <input type="hidden" name="csrf" value="{{ session.csrf }}">
@@ -103,12 +107,15 @@
           </div>
           <p id="submit-error" class="error" role="alert"></p>
         </form>
+        {% endif %}
       </div>
+      {% if not closed %}
       <dialog id="photo-dialog" aria-label="Result photo">
         <form method="dialog"><button class="text-button">Close ×</button></form>
         <img alt="Uploaded result">
       </dialog>
-      <script defer src="{{ url_for('portal.static', filename='submit.js') }}"></script>
+        <script defer src="{{ url_for('portal.static', filename='submit.js') }}"></script>
+      {% endif %}
     {% endif %}
     <div class="portal-links">
       <a href="{{ url_for('leaderboard') }}" class="inline-link">{{ icon('trophy', 17) }} Qualifier leaderboard</a>

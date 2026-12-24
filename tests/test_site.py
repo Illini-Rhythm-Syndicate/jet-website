@@ -14,6 +14,12 @@ def player(name, achievement, dx_score):
 
 
 class SiteTests(unittest.TestCase):
+    def test_footer_privacy_notice(self):
+        page = app.test_client().get("/").text
+        self.assertIn("Privacy notice", page)
+        self.assertIn("UIUC Lumen", page)
+        self.assertIn("Discord user ID", page)
+        self.assertEqual(page.count('name="footer-info"'), 2)
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Confirm result removal — J.E.T.{% endblock %}
+{% block content %}
+<div class="wrap leaderboard-wrap">
+  <h1>Remove result?</h1>
+  <p>Remove {{ result.name }}’s result for {{ charts[result.slot].title }} and its photo?
+     The player will disappear from the leaderboard until all three charts have confirmed results.</p>
+  <p><a href="{{ url_for('admin.photo', photo_id=photo_id) }}" target="_blank" rel="noopener">View photo</a></p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button type="submit">Confirm removal</button>
+    <a href="{{ url_for('admin.index') }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

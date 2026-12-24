@@ -45,16 +45,26 @@
   <footer>
     <div class="wrap footer-inner">
       <span>J.E.T. &nbsp;·&nbsp; {{ event.name }} {{ event.day.year }}</span>
-      <details class="credits">
+      <div class="footer-details">
+      <details class="credits" name="footer-info">
         <summary>Artwork credits {{ icon('down', 14) }}</summary>
-        <p>Aircraft based on <a href="https://commons.wikimedia.org/wiki/File:ANA_777-300_(JA757A).jpg">ANA 777-300 (JA757A)</a>
+        <div class="footer-popover"><p>Aircraft based on <a href="https://commons.wikimedia.org/wiki/File:ANA_777-300_(JA757A).jpg">ANA 777-300 (JA757A)</a>
           by <a href="https://www.flickr.com/photos/143081994@N02/32988061200/">muroi8210</a>,
           redrawn with J.E.T. lettering. Original and adaptation licensed under
           <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.
           Sky adapted from <a href="https://www.pexels.com/photo/white-clouds-531767/">Pixabay on Pexels</a>
           and <a href="https://images.unsplash.com/photo-1517758478390-c89333af4642">Unsplash</a>.
-        </p>
+        </p></div>
       </details>
+      <details class="credits privacy-notice" name="footer-info">
+        <summary>Privacy notice {{ icon('down', 14) }}</summary>
+        <div class="footer-popover">
+          <p>When you sign in and submit scores, we store your Discord user ID, chosen public name, scores, and result photos. The event's organizing staff can review your information and photos.</p>
+          <p>To read scores, a resized copy of each photo may be sent to UIUC Lumen. Please avoid including sensitive information in your photos.</p>
+          <p>For any additional privacy questions, contact the organizers over <a href="{{ event.links.discord }}">Discord</a>.</p>
+        </div>
+      </details>
+      </div>
     </div>
   </footer>
 </body>

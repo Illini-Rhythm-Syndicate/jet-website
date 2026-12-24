@@ -29,6 +29,11 @@ CREATE TABLE IF NOT EXISTS results (
     CHECK (draft = 1 OR (achievement IS NOT NULL AND dx_score IS NOT NULL))
 );
 CREATE TABLE IF NOT EXISTS uploads (discord_id TEXT NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS bans (discord_id TEXT PRIMARY KEY, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS admin_audit (
+    id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL,
+    subject TEXT NOT NULL, detail TEXT NOT NULL, created INTEGER NOT NULL
+);
 """
 
 
@@ -77,6 +82,9 @@ def expire_drafts():
 
 def save_draft(user, slot, photo, reading):
     with db() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if is_banned(user):
+            raise PermissionError("This account cannot submit qualifier results.")
         conn.execute(
             """INSERT OR REPLACE INTO results
                (discord_id, slot, draft, photo_id, photo, created, achievement, dx_score, warning)
@@ -122,6 +130,11 @@ def confirm(user, form):
     # A stale tab must never publish numbers against a newly uploaded screenshot.
     with db() as conn:
         conn.execute("BEGIN IMMEDIATE")
+        from . import submissions_closed
+        if submissions_closed():
+            raise ValueError("Qualifier submissions closed on January 17 at 2:00 a.m. CST.")
+        if is_banned(user):
+            raise ValueError("This account cannot submit qualifier results.")
         records = entries(user)
         changed = 0
         for slot, chart in CHARTS.items():
@@ -157,6 +170,10 @@ def confirm(user, form):
                    SET name=excluded.name, updated=excluded.updated""", (user, name, int(time.time()))
             )
     return changed
+
+
+def is_banned(user):
+    return db().execute("SELECT 1 FROM bans WHERE discord_id=?", (user,)).fetchone() is not None
 
 
 def standings(viewer):

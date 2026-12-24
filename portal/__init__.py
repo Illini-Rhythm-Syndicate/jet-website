@@ -3,7 +3,7 @@
 import os
 import re
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -20,6 +20,11 @@ from .vision import normalize_photo, read_score
 
 portal = Blueprint("portal", __name__, url_prefix="/submit", static_folder="static")
 PHOTO_LIMIT = 12 * 1024 * 1024
+SUBMISSION_DEADLINE = datetime(2027, 1, 17, 8, 0, tzinfo=timezone.utc)
+
+
+def submissions_closed():
+    return datetime.now(timezone.utc) >= SUBMISSION_DEADLINE
 
 
 def settings(root):
@@ -59,11 +64,13 @@ def init_portal(site, config):
                ("DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_REDIRECT_URI")):
         raise RuntimeError("Configure Discord in discord_oauth.txt or the environment.")
     callback = urlsplit(site.config["DISCORD_REDIRECT_URI"])
+    local = (callback.hostname in ("localhost", "127.0.0.1")
+             and callback.scheme in ("http", "https"))
+    production = (callback.netloc == "jet.uiucirs.com" and callback.scheme == "https")
     if (callback.path != "/auth/discord/callback" or callback.query or callback.fragment
-            or callback.hostname not in ("localhost", "127.0.0.1")
-            or callback.scheme not in ("http", "https")):
-        raise RuntimeError("Use a local /auth/discord/callback redirect for this prototype.")
-    site.config.update(TRUSTED_HOSTS=["localhost", "127.0.0.1"],
+            or not (local or production) or callback.username or callback.password):
+        raise RuntimeError("Use a local callback or the HTTPS jet.uiucirs.com callback.")
+    site.config.update(TRUSTED_HOSTS=["jet.uiucirs.com"] if production else ["localhost", "127.0.0.1"],
                        SESSION_COOKIE_SECURE=callback.scheme == "https")
     database = Path(site.config["DATABASE"])
     database.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -72,6 +79,8 @@ def init_portal(site, config):
     storage.init_db(site)
     site.register_blueprint(auth)
     site.register_blueprint(portal)
+    from .admin import admin
+    site.register_blueprint(admin)
 
     @site.before_request
     def protect_writes():
@@ -81,6 +90,10 @@ def init_portal(site, config):
             token = request.headers.get("X-CSRF-Token") or request.form.get("csrf", "")
             if not token or not token.isascii() or not secrets.compare_digest(token, session.get("csrf", "")):
                 return jsonify(error="Reload the page and try again."), 403
+            if request.endpoint in ("portal.upload", "portal.confirm") and submissions_closed():
+                return jsonify(error="Qualifier submissions closed on January 17 at 2:00 a.m. CST."), 403
+            if request.endpoint in ("portal.upload", "portal.confirm") and storage.is_banned(session["discord_id"]):
+                return jsonify(error="This account cannot submit qualifier results."), 403
 
     @site.after_request
     def protect_responses(response):
@@ -131,7 +144,7 @@ def submit():
         cards = {slot: card(slot, records) for slot in CHARTS}
         name = storage.player_name(user)
     return render_template("submit.html", event=event_details(), charts=CHARTS.values(),
-                           name=name, cards=cards)
+                           name=name, cards=cards, closed=submissions_closed())
 
 
 @portal.post("/<slot>/photo")
@@ -152,7 +165,12 @@ def upload(slot):
     except ValueError as exc:
         return jsonify(error=str(exc)), 400
     reading = read_score(photo, CHARTS[slot], current_app.config.get("LUMEN_API_KEY"))
-    storage.save_draft(user, slot, photo, reading)
+    if submissions_closed():
+        return jsonify(error="Qualifier submissions closed on January 17 at 2:00 a.m. CST."), 403
+    try:
+        storage.save_draft(user, slot, photo, reading)
+    except PermissionError as exc:
+        return jsonify(error=str(exc)), 403
     return jsonify(card(slot, storage.entries(user)))
 
 

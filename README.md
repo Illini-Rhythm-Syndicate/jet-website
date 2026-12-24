@@ -42,10 +42,10 @@ Open <http://localhost:8000/submit/>. Sign in with Discord, choose a public name
 
 - The portal accepts JPEG, PNG, WebP and HEIC images up to 12 MiB and 50 megapixels, with 15 upload attempts per Discord account per 10 minutes. Photos are visible through the portal only to the account that uploaded them.
 - The local SQLite file `instance/qualifiers.sqlite3` holds the session signing key, Discord IDs, player names, scores and normalized photos. Drafts expire after 24 hours and are cleared on the next signed-in visit to the form or confirmation. Corrections are saved on confirmation. Each chart keeps the highest confirmed achievement and its photo, using higher DX to choose between equal achievements.
-- Standings use the sum of the three achievements, then Q2 achievement, then Q1, following the draft rulebook. Exact ties share a rank. The cutoff uses `player_cap`. Dates are still provisional, so the prototype accepts submissions at any time.
+- Standings use the sum of the three achievements, then Q2 achievement, then Q1, following the draft rulebook. Exact ties share a rank. The cutoff uses `player_cap`. Submissions close January 17, 2027 at 2:00 a.m. CST.
 - The server requests Discord's `identify` scope and discards the OAuth token after fetching the profile. `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI` and `LUMEN_API_KEY` override local files. Set `JET_SECRET_KEY` to supply a shared session key explicitly.
 
-Keep the credential files and `instance/` private. These paths are ignored by Git and excluded from the Pages build. This prototype trusts player corrections and has no staff review queue. Public launch requires a backend with HTTPS, a production callback, new credentials, and a decision on score verification and photo retention.
+Keep the credential files and `instance/` private. These paths are ignored by Git and excluded from the Pages build. Player corrections are accepted without automatic verification; authorized staff can review confirmed photos and remove individual results. Decide on score verification and photo retention before launch.
 
 ### Public snapshot
 
