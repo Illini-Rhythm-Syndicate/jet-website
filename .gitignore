@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 .env
+/discord_oauth.txt
+/lumen.key
+/instance/
 .pytest_cache/
 /_site/
 # The HVD license permits use but forbids redistribution of the font.

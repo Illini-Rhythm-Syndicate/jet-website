@@ -1,0 +1,202 @@
+[hidden] { display: none !important; }
+button, input { color: inherit; font: inherit; }
+button { padding: 0; background: none; border: 0; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.portal-panel, .portal-message {
+  padding: 32px 38px;
+  border-radius: 18px;
+  background: white;
+  box-shadow: var(--card-shadow);
+}
+.portal-message { margin-bottom: 16px; padding: 14px 20px; font-weight: 650; border-left: 5px solid var(--orange); }
+.error { color: #b12436; }
+.portal .section-title { font-size: 28px; }
+.portal-panel p { color: var(--text); }
+.portal-panel .fine-print, .player-info small { color: var(--muted); font-size: 14px; font-weight: 500; }
+.portal-links, .rank-note { display: flex; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
+.portal-links { margin-top: 10px; }
+.rank-note { border-top: 1px solid var(--line); padding: 17px 38px; font-size: 14px; color: var(--text); }
+.standings-toolbar .primary-action { margin: 0; }
+.player.mine { background: #edf5ff; }
+.mine small { color: var(--blue); font-size: .8em; margin-left: 3px; }
+
+/* Signed-out qualifier overview */
+.sign-in { display: grid; grid-template-columns: 1.25fr 1fr; gap: 6%; padding-block: 40px; }
+.sign-in p { margin-top: 16px; }
+.sign-in .fine-print { margin-top: 10px; }
+.discord-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  color: white;
+  background: #5059de;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-weight: 750;
+}
+.discord-login:hover { background: #414bc0; }
+.chart-list { padding-left: 14%; border-left: 2px dashed var(--line); }
+.chart-list h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 21px; letter-spacing: -.025em; }
+.chart-list .icon { color: var(--blue); }
+.chart-label { display: flex; gap: 14px; align-items: center; }
+.chart-list .chart-label { padding: 16px 0; }
+.chart-list .chart-label + .chart-label { border-top: 1px solid var(--line); }
+.chart-label h3 { font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; }
+.chart-label h3 + span { color: var(--muted); font-size: 13px; font-weight: 650; }
+.chart-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--blue);
+  background: #edf5ff;
+  font-weight: 800;
+}
+
+/* Image review and score entry */
+.account, .account form, .account span, .confirmation, .confirmation label, .photo-controls, .choose-photo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.account, .confirmation { justify-content: space-between; flex-wrap: wrap; }
+.account form { gap: 18px; font-size: 14px; }
+.account span { gap: 7px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.text-button { color: var(--blue); font-size: 14px; font-weight: 700; }
+.text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.player-info {
+  display: grid;
+  grid-template-columns: 30% 1fr;
+  gap: 32px;
+  align-items: center;
+  margin: 24px 0;
+}
+.player-info p + p { margin-top: 5px; }
+.player-info label, .result-field { font-size: 14px; font-weight: 700; }
+.player-info input, .result-field span {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 5px 0 0;
+  border-radius: 9px;
+  border: 1px solid #bacfe6;
+  background: white;
+  padding: 9px 12px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.player-info small { display: block; margin-top: 4px; }
+.chart {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr .85fr .85fr;
+  align-items: center;
+  gap: 0 24px;
+  padding: 21px 0;
+  border-top: 1px solid var(--line);
+}
+.chart.dragging { background: #edf5ff; }
+.result-field span { color: var(--muted); white-space: nowrap; font-weight: 550; font-size: 14px; }
+.result-field input { min-width: 0; width: 100%; padding: 0; color: var(--navy); background: none; border: 0; outline: none; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.result-field span:focus-within, .choose-photo:focus-within { outline: 3px solid #1a73dc; outline-offset: 3px; }
+.result-field span:has(:disabled) { background: var(--paper); border-color: var(--line); }
+.result-field span:has(:user-invalid) { border-color: #b12436; }
+.choose-photo {
+  cursor: pointer;
+  border: 1px dashed #80a9da;
+  border-radius: 9px;
+  padding: 12px 16px;
+  background: #f7fbff;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 700;
+}
+.choose-photo:hover { background: #edf5ff; }
+.thumbnail img { border: 1px solid var(--line); border-radius: 6px; object-fit: cover; cursor: zoom-in; }
+.chart.has-photo .choose-photo { border: 0; padding: 0; background: none; font-size: 14px; }
+.chart.has-photo .choose-photo .icon { display: none; }
+.discard { color: var(--muted); }
+.chart-status:not(:empty) { margin-top: 8px; grid-column: 2 / -1; font-size: 14px; color: var(--text); }
+.chart-status.warning { color: #8e4a00; }
+.chart[aria-busy=true] .choose-photo { cursor: progress; color: var(--muted); }
+.submission-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  background: var(--navy);
+  color: #dce9fa;
+  font-size: 15px;
+  border-radius: 10px;
+  padding: 15px 20px;
+  margin-bottom: 14px;
+}
+.submission-summary strong, .submission-summary b { color: white; font-size: 17px; font-variant-numeric: tabular-nums; }
+.submission-summary strong { margin-right: auto; }
+.submission-summary b { margin-left: 6px; }
+.confirmation { margin-top: 22px; gap: 16px; }
+.confirmation label { font-size: 15px; cursor: pointer; }
+.confirmation input { accent-color: var(--blue); margin: 0; width: 18px; height: 18px; flex: none; }
+.confirmation .primary-action { margin: 0; font-weight: 750; font-size: 16px; }
+.confirmation button:disabled { color: #53667f; background: #e7edf5; }
+#submit-error:not(:empty) { color: #b12436; font-weight: 650; margin-top: 14px; }
+#photo-dialog { max-width: 96vw; border: 0; padding: 12px 18px 18px; border-radius: 14px; text-align: right; }
+#photo-dialog::backdrop { background: #06172dc9; }
+#photo-dialog img { margin-top: 8px; max-width: 100%; max-height: 80vh; object-fit: contain; }
+
+@media (max-width: 955px) {
+  .portal-panel { padding: 26px; }
+  .chart { gap: 0 14px; }
+  .chart-label { gap: 9px; }
+  .chart-number { width: 38px; height: 38px; }
+  .chart-label h3 { font-size: 16px; }
+  .chart-label h3 + span { font-size: 12px; }
+  .result-field span { padding: 9px 8px; }
+  .choose-photo { padding: 12px; }
+}
+@media (max-width: 810px) {
+  .chart { grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .chart-status:not(:empty) { grid-column: 1 / -1; margin: 0; }
+  .photo-controls { justify-content: end; }
+  .player-info { grid-template-columns: 1fr; gap: 12px; }
+  .player-info label { max-width: 340px; }
+  .submission-summary { gap: 6px 14px; }
+  .rank-note { padding: 14px 20px; }
+}
+@media (max-width: 685px) {
+  nav { gap: clamp(10px, 3.3vw, 20px); }
+  .portal .section-title { font-size: 24px; }
+  .portal-panel { padding: 22px; border-radius: 15px; }
+  .sign-in { display: block; }
+  .chart-list { margin-top: 24px; padding: 18px 0 0; border: 0; border-top: 2px dashed var(--line); }
+  .chart-list .chart-label:last-child { padding-bottom: 0; }
+  .chart-list h2 { font-size: 19px; }
+  .discord-login { justify-content: center; width: 100%; }
+  .portal-panel p { font-size: 15px; }
+  .portal-panel .fine-print { font-size: 13px; }
+  .account form, .confirmation button, .player-info label { width: 100%; max-width: none; }
+  .account form { justify-content: space-between; }
+  .player-info { margin-top: 14px; }
+  .submission-summary { display: grid; padding: 14px 16px; }
+  .submission-summary span { display: flex; justify-content: space-between; }
+  .portal-links { margin-top: 5px; }
+  .portal-links a { font-size: 14px; gap: 4px; }
+  .standings-toolbar .primary-action { font-size: 14px; padding: 0 12px; gap: 6px; min-height: 38px; }
+}
+@media (max-width: 410px) {
+  nav a { font-size: 13px; }
+  .brand img { width: 64px; }
+  .portal-panel { padding: 18px 14px; }
+  .chart { gap: 10px; }
+  .chart-number { width: 30px; height: 32px; font-size: 14px; border-radius: 8px; }
+  .chart-label { gap: 6px; }
+  .chart-label h3 { font-size: 15px; }
+  .chart-label h3 + span { font-size: 11px; }
+  .choose-photo { padding: 10px 8px; font-size: 14px; gap: 6px; }
+  .photo-controls { gap: 6px; }
+  .result-field span { font-size: 12px; }
+  .thumbnail img { width: 46px; }
+}

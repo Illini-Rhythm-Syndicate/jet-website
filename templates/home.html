@@ -68,7 +68,11 @@
         <h2 id="links-heading">{{ icon('link', 24) }} Quick Links</h2>
         {{ resource('Qualifier Leaderboard', 'trophy', url_for('leaderboard'), true) }}
         {{ resource('Tournament Rules', 'rules', event.links.rules) }}
-        {{ resource('Qualifier Submission', 'upload', event.links.qualifiers) }}
+        {% if config.PORTAL_ENABLED %}
+          {{ resource('Qualifier Submission', 'upload', url_for('portal.submit'), true) }}
+        {% else %}
+          {{ resource('Qualifier Submission', 'upload', event.links.qualifiers) }}
+        {% endif %}
         {{ resource('Event Schedule', 'clock', event.links.schedule) }}
         {{ resource('Join Discord', 'discord', event.links.discord) }}
       </aside>

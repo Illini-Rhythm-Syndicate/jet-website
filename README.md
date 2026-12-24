@@ -12,19 +12,44 @@ Flask site for the January Enterrium Tournament at Enterrium on January 30, 2027
 
 The [workflow](.github/workflows/pages.yml) uses the repository's built-in token. It builds the site and skips deployment while Pages is disabled. [The exporter](build_pages.py) renders both pages and `jet.ics` with the `/jet-website/` URL prefix, then copies the runtime assets from `static/`. A failed test or a broken standings file stops the update.
 
-## Run with Gunicorn
+## Run locally with Gunicorn
 
 From this directory on Linux or macOS, with Python 3.11+:
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/gunicorn app:app
 ```
 
-Open <http://localhost:8000>. `gunicorn.conf.py` reads `PORT` (default `8000`) and `WEB_CONCURRENCY` (default `2`). The pages use local images and fonts. No frontend build or database is required.
+Run the offline tests with `.venv/bin/python -m unittest discover -s tests -v`. They use temporary databases and simulated service responses.
 
-Run the tests with `.venv/bin/python -m unittest discover -s tests -v`.
+### Discord qualifier portal (local prototype)
+
+Register `http://localhost:8000/auth/discord/callback` in the Discord application's OAuth2 settings. In the project root, put the Lumen API key alone in `lumen.key` and create `discord_oauth.txt` with these lines:
+
+```text
+client id: YOUR_CLIENT_ID
+client secret: YOUR_CLIENT_SECRET
+existing redirect: http://localhost:8000/auth/discord/callback
+```
+
+```sh
+chmod 600 discord_oauth.txt lumen.key
+.venv/bin/gunicorn --bind 127.0.0.1:8000 --threads 4 --timeout 90 --umask 0077 'app:create_app(portal=True)'
+```
+
+Open <http://localhost:8000/submit/>. Sign in with Discord, choose a public name, and add a result photo for each [qualifier chart](portal/charts.py). The portal sends a resized JPEG with camera metadata removed to [UIUC Lumen](https://lumen.computes.illinois.edu/help/api) using `qwen4-35b-a3b`. Anything visible in the photo goes to Lumen. If the key is missing or a reading fails, enter the numbers manually. Review each value and confirm to publish. Only the public name, rank and totals appear on the [local leaderboard](http://localhost:8000/leaderboard/); open tabs refresh every 30 seconds.
+
+- The portal accepts JPEG, PNG, WebP and HEIC images up to 12 MiB and 50 megapixels, with 15 upload attempts per Discord account per 10 minutes. Photos are visible through the portal only to the account that uploaded them.
+- The local SQLite file `instance/qualifiers.sqlite3` holds the session signing key, Discord IDs, player names, scores and normalized photos. Drafts expire after 24 hours and are cleared on the next signed-in visit to the form or confirmation. Corrections are saved on confirmation. Each chart keeps the highest confirmed achievement and its photo, using higher DX to choose between equal achievements.
+- Standings use the sum of the three achievements, then Q2 achievement, then Q1, following the draft rulebook. Exact ties share a rank. The cutoff uses `player_cap`. Dates are still provisional, so the prototype accepts submissions at any time.
+- The server requests Discord's `identify` scope and discards the OAuth token after fetching the profile. `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI` and `LUMEN_API_KEY` override local files. Set `JET_SECRET_KEY` to supply a shared session key explicitly.
+
+Keep the credential files and `instance/` private. These paths are ignored by Git and excluded from the Pages build. This prototype trusts player corrections and has no staff review queue. Public launch requires a backend with HTTPS, a production callback, new credentials, and a decision on score verification and photo retention.
+
+### Public snapshot
+
+Use `.venv/bin/gunicorn app:app` to serve the event site with the external qualifier form and JSON standings at <http://localhost:8000>. `gunicorn.conf.py` reads `PORT` (default `8000`) and `WEB_CONCURRENCY` (default `2`). This mode and the Pages exporter run without credentials or a database.
 
 To preview the static site exactly as it will be served, run:
 
@@ -45,7 +70,7 @@ Edit [`data/event.json`](data/event.json). Gunicorn reads both data files on eac
 - List hosts in display order under `hosts`, with a `name`, `url`, and `logo` filename from `static/images/affiliates/`. Set `"wordmark": true` for a wide logo on a navy background.
 - Write deadlines as display text including the time zone. The calendar and map use the date and address from the event file.
 
-## Publish qualifier results
+## Publish qualifier results on the static site
 
 [`data/standings.json`](data/standings.json) contains **fictional preview scores** with the qualifying line set at 16. To start with an empty board, replace it with:
 

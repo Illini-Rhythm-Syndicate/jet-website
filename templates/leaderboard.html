@@ -8,15 +8,23 @@
   </div>
 
   <div class="wrap leaderboard-wrap">
+    {% if config.PORTAL_ENABLED %}
+      {% for message in get_flashed_messages() %}
+        <p class="portal-message" role="status">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
     <section class="standings" aria-labelledby="rank-heading">
       <div class="standings-toolbar">
         <h2 id="rank-heading" class="section-title">Standings</h2>
-        {% if board.preview and board.rows %}
+        {% if config.PORTAL_ENABLED %}
+          <a class="primary-action" href="{{ url_for('portal.submit') }}">{{ icon('upload', 17) }} Submit scores</a>
+        {% elif board.preview and board.rows %}
           <p class="preview"><strong>Preview</strong> Sample scores only</p>
         {% elif board.updated %}
           <p>Updated <time datetime="{{ board.updated.isoformat() }}">{{ board.updated.strftime('%b %d, %Y at %-I:%M %p %Z') }}</time></p>
         {% endif %}
       </div>
+      <div id="rank-results">
       {% if board.rows %}
         <table>
           <thead>
@@ -29,13 +37,13 @@
           </thead>
           <tbody>
             {% for player in board.rows %}
-              <tr class="player">
+              <tr class="player{% if player.mine %} mine{% endif %}">
                 <td>
                   {% if player.rank <= 3 %}
                     <span class="medal place-{{ player.rank }}">{{ icon('medal', 34) }}<span>{{ player.rank }}</span></span>
                   {% else %}{{ player.rank }}{% endif %}
                 </td>
-                <th scope="row"><bdi>{{ player.name }}</bdi></th>
+                <th scope="row"><bdi>{{ player.name }}</bdi>{% if player.mine %} <small>You</small>{% endif %}</th>
                 <td>{{ '%.4f'|format(player.achievement) }}%</td>
                 <td>{{ '{:,}'.format(player.dx_score) }}</td>
               </tr>
@@ -45,12 +53,20 @@
             {% endfor %}
           </tbody>
         </table>
+        {% if config.PORTAL_ENABLED %}
+          <div class="rank-note">
+            <span>Ties use Q2 achievement, then Q1.</span>
+            <time datetime="{{ board.updated.isoformat() }}">Updated {{ board.updated.strftime('%b %d, %Y at %-I:%M %p %Z') }}</time>
+          </div>
+        {% endif %}
       {% elif board.unavailable %}
         <p class="empty">Rankings are temporarily unavailable. Please check back later.</p>
       {% else %}
         <p class="empty">Qualifier results will appear here once scores are posted.</p>
       {% endif %}
+      </div>
     </section>
     <a class="inline-link back" href="{{ url_for('home') }}">{{ icon('arrow', 18) }} Back to event info</a>
   </div>
+  {% if config.PORTAL_ENABLED %}<script defer src="{{ url_for('portal.static', filename='standings.js') }}"></script>{% endif %}
 {% endblock %}

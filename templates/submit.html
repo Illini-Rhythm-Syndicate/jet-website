@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Qualifier Submission — J.E.T. {{ event.day.year }}{% endblock %}
+
+{% macro chart_label(chart) %}
+  <div class="chart-label">
+    <span class="chart-number">{{ chart.slot|upper }}</span>
+    <div>
+      <h3{% if chart.slot == 'q1' %} lang="ja"{% endif %}>{{ chart.title }}</h3>
+      <span>MASTER {{ chart.level }} · {{ chart.kind }}</span>
+    </div>
+  </div>
+{% endmacro %}
+
+{% block content %}
+  <div class="sky rankings-hero">
+    <img class="flight-path" src="{{ url_for('static', filename='images/flight-path.svg') }}" alt="">
+    <div class="eyebrow">J.E.T. {{ event.day.year }} &nbsp; / &nbsp; {{ event.game }}</div>
+    <h1>Qualifier Submission</h1>
+  </div>
+  <div class="wrap leaderboard-wrap portal">
+    {% for message in get_flashed_messages() %}
+      <p class="portal-message error" role="alert">{{ message }}</p>
+    {% endfor %}
+    {% if not session.discord_id %}
+      <div class="portal-panel sign-in">
+        <section>
+          <h2 class="section-title">Enter the qualifier</h2>
+          <p>Upload a result photo for each chart. We’ll fill in your scores so you can check them before submitting.</p>
+          <p>Your three achievement rates are added together.{% if event.player_cap %} The top {{ event.player_cap }} players qualify for J.E.T.{% endif %}</p>
+          <a class="discord-login" href="{{ url_for('auth.login') }}">{{ icon('discord', 24) }} Sign in with Discord</a>
+          <p class="fine-print">You choose the name shown on the leaderboard.</p>
+        </section>
+        <section class="chart-list">
+          <h2>{{ icon('rules', 23) }} Required charts</h2>
+          {% for chart in charts %}{{ chart_label(chart) }}{% endfor %}
+        </section>
+      </div>
+    {% else %}
+      <div class="portal-panel">
+        <div class="account">
+          <h2 class="section-title">Your results</h2>
+          <form action="{{ url_for('auth.logout') }}" method="post">
+            <input type="hidden" name="csrf" value="{{ session.csrf }}">
+            <span>{{ icon('discord', 20) }} <bdi>@{{ session.username }}</bdi></span>
+            <button class="text-button">Sign out</button>
+          </form>
+        </div>
+        <noscript>Enable JavaScript to upload and review your scores.</noscript>
+        <form id="scores" method="post" action="{{ url_for('portal.confirm') }}">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <div class="player-info">
+            <label>Player name
+              <input type="text" name="name" maxlength="32" required autocomplete="off"
+                     value="{{ name or session.username }}" aria-describedby="public-name">
+              <small id="public-name">Shown on the leaderboard.</small>
+            </label>
+            <div>
+              <p>Include your player name, chart, achievement and DX score in each photo. Check the numbers and correct any mistakes.</p>
+              <p class="fine-print">Photos go to UIUC Lumen for score reading and are stored privately here. JPEG, PNG, WebP or HEIC · 12 MB each.</p>
+            </div>
+          </div>
+          {% for chart in charts %}
+            {% set key = chart.slot %}
+            <section class="chart" aria-label="{{ chart.title }}"
+                     data-card="{{ cards[key]|tojson|forceescape }}"
+                     data-upload="{{ url_for('portal.upload', slot=key) }}"
+                     data-discard="{{ url_for('portal.discard', slot=key) }}">
+              {{ chart_label(chart) }}
+              <div class="photo-controls">
+                <input type="hidden" name="{{ key }}_photo" class="photo-id">
+                <button type="button" class="thumbnail" hidden aria-label="Enlarge {{ chart.title }} photo">
+                  <img alt="" width="54" height="44">
+                </button>
+                <div>
+                  <label class="choose-photo">
+                    <input type="file" class="sr-only" aria-label="Upload {{ chart.title }} photo"
+                           accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+                    {{ icon('upload', 18) }} <span>Add photo</span>
+                  </label>
+                  <button type="button" hidden class="text-button discard">Remove</button>
+                </div>
+              </div>
+              <label class="result-field">Achievement
+                <span><input type="text" inputmode="decimal" autocomplete="off" name="{{ key }}_achievement"
+                           class="achievement" placeholder="0.0000" maxlength="8" required disabled
+                           aria-label="{{ chart.title }} achievement">%</span>
+              </label>
+              <label class="result-field">DX score
+                <span><input type="text" inputmode="numeric" autocomplete="off" name="{{ key }}_dx"
+                           class="dx" placeholder="0" maxlength="5" data-max="{{ chart.max_dx }}" required disabled
+                           aria-label="{{ chart.title }} DX score">/ {{ '{:,}'.format(chart.max_dx) }}</span>
+              </label>
+              <p class="chart-status" role="status"></p>
+            </section>
+          {% endfor %}
+          <div class="submission-summary">
+            <strong id="progress" role="status">0 of 3 charts</strong>
+            <span>Achievement <b id="total-achievement">—</b></span>
+            <span>DX score <b id="total-dx">—</b></span>
+          </div>
+          <p class="fine-print">Only your best score per chart counts. Uploaded photos stay in your draft for 24 hours. Confirm to save your edits and publish your totals.</p>
+          <div class="confirmation">
+            <label><input type="checkbox" name="verified" value="yes" required> I’ve checked these scores and they’re mine.</label>
+            <button class="primary-action" disabled>Confirm scores {{ icon('arrow', 18) }}</button>
+          </div>
+          <p id="submit-error" class="error" role="alert"></p>
+        </form>
+      </div>
+      <dialog id="photo-dialog" aria-label="Result photo">
+        <form method="dialog"><button class="text-button">Close ×</button></form>
+        <img alt="Uploaded result">
+      </dialog>
+      <script defer src="{{ url_for('portal.static', filename='submit.js') }}"></script>
+    {% endif %}
+    <div class="portal-links">
+      <a href="{{ url_for('leaderboard') }}" class="inline-link">{{ icon('trophy', 17) }} Qualifier leaderboard</a>
+      <a href="{{ event.links.rules }}" class="inline-link" target="_blank" rel="noopener">Tournament rules {{ icon('external', 16) }}</a>
+    </div>
+  </div>
+{% endblock %}

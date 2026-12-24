@@ -20,6 +20,9 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/figtree.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ url_for('static', filename='images/sky.webp') }}" as="image">
   <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+  {% if config.PORTAL_ENABLED %}
+    <link rel="stylesheet" href="{{ url_for('portal.static', filename='portal.css') }}">
+  {% endif %}
 </head>
 <body>
   {% include 'icons.html' %}
@@ -32,6 +35,9 @@
       <nav aria-label="Main">
         <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Event Info</a>
         <a href="{{ url_for('leaderboard') }}" {% if request.endpoint == 'leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a>
+        {% if config.PORTAL_ENABLED %}
+          <a href="{{ url_for('portal.submit') }}" {% if request.endpoint == 'portal.submit' %}aria-current="page"{% endif %}>Submit</a>
+        {% endif %}
       </nav>
     </div>
   </header>

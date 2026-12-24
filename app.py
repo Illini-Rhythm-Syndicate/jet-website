@@ -5,11 +5,9 @@ from pathlib import Path
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from flask import Flask, Response, render_template
+from flask import Flask, Response, current_app, render_template
 
-app = Flask(__name__)
-DATA = Path(app.root_path) / "data"
-app.config["STANDINGS_FILE"] = DATA / "standings.json"
+DATA = Path(__file__).resolve().parent / "data"
 
 
 def event_details():
@@ -40,9 +38,10 @@ def rank_players(players):
             raise ValueError("Invalid DX score")
         rows.append({"name": name, "achievement": achievement, "dx_score": dx_score})
 
-    def score(row):
-        return row["achievement"], row["dx_score"]
+    return assign_ranks(rows, lambda row: (row["achievement"], row["dx_score"]))
 
+
+def assign_ranks(rows, score):
     rows.sort(key=score, reverse=True)
     for i, row in enumerate(rows):
         if i and score(row) == score(rows[i - 1]):
@@ -55,7 +54,8 @@ def rank_players(players):
 def load_standings():
     # One published snapshot for all Gunicorn workers. A future importer can
     # atomically replace this file without restarting the site.
-    snapshot = json.loads(Path(app.config["STANDINGS_FILE"]).read_text(encoding="utf-8"))
+    config = (current_app or app).config
+    snapshot = json.loads(Path(config["STANDINGS_FILE"]).read_text(encoding="utf-8"))
     rows = rank_players(snapshot["players"])
     spots = snapshot.get("qualifying_spots")
     if spots is not None and (type(spots) is not int or spots <= 0):
@@ -74,24 +74,31 @@ def load_standings():
     }
 
 
-@app.get("/")
 def home():
     return render_template("home.html", event=event_details())
 
 
-@app.get("/leaderboard/", strict_slashes=False)
 def leaderboard():
+    event = event_details()
+    if current_app.config["PORTAL_ENABLED"]:
+        from portal import standings
+
+        board = standings()
+        assign_ranks(board["rows"], lambda r: (r["achievement"], r["q2"], r["q1"]))
+        spots = event["player_cap"]
+        board["cutoff"] = sum(r["rank"] <= spots for r in board["rows"]) if spots else None
+        return render_template("leaderboard.html", event=event, board=board)
+
     try:
         board = load_standings()
     except (OSError, ValueError, TypeError, KeyError, AttributeError, InvalidOperation):
-        app.logger.exception("Could not load qualifier standings")
+        current_app.logger.exception("Could not load qualifier standings")
         board = {"unavailable": True}
-    return render_template("leaderboard.html", event=event_details(), board=board), (
+    return render_template("leaderboard.html", event=event, board=board), (
         503 if board.get("unavailable") else 200
     )
 
 
-@app.get("/jet.ics")
 def calendar_file():
     event = event_details()
 
@@ -110,3 +117,20 @@ def calendar_file():
     ]
     return Response("\r\n".join(lines), mimetype="text/calendar",
                     headers={"Content-Disposition": 'attachment; filename="jet.ics"'})
+
+
+def create_app(*, portal=False, config=None):
+    site = Flask(__name__)
+    site.config.update(STANDINGS_FILE=DATA / "standings.json", PORTAL_ENABLED=portal)
+    site.add_url_rule("/", view_func=home)
+    site.add_url_rule("/leaderboard/", view_func=leaderboard, strict_slashes=False)
+    site.add_url_rule("/jet.ics", view_func=calendar_file)
+    if portal:
+        from portal import init_portal
+
+        init_portal(site, config or {})
+    return site
+
+
+# GitHub Pages always renders the public snapshot, even on a configured laptop.
+app = create_app()
