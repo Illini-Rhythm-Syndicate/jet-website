@@ -3,7 +3,6 @@
 {% block content %}
   <div class="sky rankings-hero">
     <img class="flight-path" src="{{ url_for('static', filename='images/flight-path.svg') }}" alt="">
-    <div class="eyebrow">J.E.T. {{ event.day.year }} &nbsp; / &nbsp; {{ event.game }}</div>
     <h1>Qualifier Leaderboard</h1>
   </div>
 
@@ -55,10 +54,6 @@
         </table>
         {% if config.PORTAL_ENABLED %}
           <div class="rank-note">
-            <span>Ties use achievement on
-              <span class="tie-chart">{{ chart_cover(charts.q2, 22) }} {{ charts.q2.title }}</span>,
-              then&nbsp;<span class="tie-chart" lang="ja">{{ chart_cover(charts.q1, 22) }} {{ charts.q1.title }}</span>.
-            </span>
             <time datetime="{{ board.updated.isoformat() }}">Updated {{ board.updated.strftime('%b %d, %Y at %-I:%M %p %Z') }}</time>
           </div>
         {% endif %}

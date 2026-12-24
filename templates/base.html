@@ -34,9 +34,9 @@
       </a>
       <nav aria-label="Main">
         <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Event Info</a>
-        <a href="{{ url_for('leaderboard') }}" {% if request.endpoint == 'leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a>
+        <a href="{{ url_for('leaderboard') }}" {% if request.endpoint == 'leaderboard' %}aria-current="page"{% endif %}>Qualifier Leaderboard</a>
         {% if config.PORTAL_ENABLED %}
-          <a href="{{ url_for('portal.submit') }}" {% if request.endpoint == 'portal.submit' %}aria-current="page"{% endif %}>Submit</a>
+          <a href="{{ url_for('portal.submit') }}" {% if request.endpoint == 'portal.submit' %}aria-current="page"{% endif %}>Qualifier Submission</a>
         {% endif %}
       </nav>
     </div>

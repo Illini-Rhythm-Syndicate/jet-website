@@ -14,7 +14,6 @@
 {% block content %}
   <div class="sky rankings-hero">
     <img class="flight-path" src="{{ url_for('static', filename='images/flight-path.svg') }}" alt="">
-    <div class="eyebrow">J.E.T. {{ event.day.year }} &nbsp; / &nbsp; {{ event.game }}</div>
     <h1>Qualifier Submission</h1>
   </div>
   <div class="wrap leaderboard-wrap portal">
@@ -24,21 +23,21 @@
     {% if not session.discord_id %}
       <div class="portal-panel sign-in">
         <section>
-          <h2 class="section-title">Enter the qualifier</h2>
-          <p>Upload a result photo for each chart. We’ll fill in your scores so you can check them before submitting.</p>
-          <p>Your three achievement rates are added together.{% if event.player_cap %} The top {{ event.player_cap }} players qualify for J.E.T.{% endif %}</p>
+          <h2 class="section-title">Qualifier Submission</h2>
+          <p>You can submit to the qualifiers through this portal.</p>
+          <p>You will need a high-resolution photo of each of your scores, showing your player name, the chart, your achievement rate, and DX score.</p>
+          <p>You can resubmit as many times as you'd like until January 16, 2027.</p>
           <a class="discord-login" href="{{ url_for('auth.login') }}">{{ icon('discord', 24) }} Sign in with Discord</a>
-          <p class="fine-print">You choose the name shown on the leaderboard.</p>
         </section>
         <section class="chart-list">
-          <h2>{{ icon('rules', 23) }} Required charts</h2>
+          <h2>{{ icon('rules', 23) }} Qualifier charts</h2>
           {% for chart in charts %}{{ chart_label(chart) }}{% endfor %}
         </section>
       </div>
     {% else %}
       <div class="portal-panel">
         <div class="account">
-          <h2 class="section-title">Your results</h2>
+          <h2 class="section-title">Result Submission</h2>
           <form action="{{ url_for('auth.logout') }}" method="post">
             <input type="hidden" name="csrf" value="{{ session.csrf }}">
             <span>{{ icon('discord', 20) }} <bdi>@{{ session.username }}</bdi></span>
@@ -55,8 +54,9 @@
               <small id="public-name">Shown on the leaderboard.</small>
             </label>
             <div>
-              <p>Include your player name, chart, achievement and DX score in each photo. Check the numbers and correct any mistakes.</p>
-              <p class="fine-print">Photos go to UIUC Lumen for score reading and are stored privately here. JPEG, PNG, WebP or HEIC · 12 MB each.</p>
+              <p>Make sure the photos clearly show your player name, the chart, your achievement and your DX score.</p>
+              <p class="fine-print">We use Qwen4-35B-A3B hosted on UIUC Lumen to automatically parse your photo. Please check the numbers and correct any inaccuracies.</p>
+              <p class="fine-print">Upload any JPEG, PNG, WebP or HEIC, up to 12 MB.</p>
             </div>
           </div>
           {% for chart in charts %}
@@ -98,7 +98,6 @@
             <span>Achievement <b id="total-achievement">—</b></span>
             <span>DX score <b id="total-dx">—</b></span>
           </div>
-          <p class="fine-print">Only your best score per chart counts. Uploaded photos stay in your draft for 24 hours. Confirm to save your edits and publish your totals.</p>
           <div class="confirmation">
             <button class="primary-action" disabled>Confirm scores {{ icon('arrow', 18) }}</button>
           </div>
