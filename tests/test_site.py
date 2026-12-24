@@ -93,6 +93,19 @@ class SiteTests(unittest.TestCase):
         self.assertIn(b"DTSTART;VALUE=DATE:20270130\r\nDTEND;VALUE=DATE:20270131", response.data)
         self.assertIn(b"LOCATION:Enterrium\\, 2 Woodfield Mall", response.data)
 
+    def test_sitemap_and_canonical_urls(self):
+        import xml.etree.ElementTree as ET
+        self.snapshot.write_text('{"players": []}')
+        response = self.client.get("/sitemap.xml")
+        self.assertEqual(response.mimetype, "application/xml")
+        root = ET.fromstring(response.data)
+        urls = [element.text for element in root.findall("{*}url/{*}loc")]
+        self.assertEqual(urls, ["https://jet.uiucirs.com/", "https://jet.uiucirs.com/leaderboard/",
+                                "https://jet.uiucirs.com/submit/"])
+        for route in ("/", "/leaderboard/"):
+            page = self.client.get(route).get_data(as_text=True)
+            self.assertIn(f'<link rel="canonical" href="https://jet.uiucirs.com{route}">', page)
+
     def test_pages_export(self):
         self.snapshot.write_text(json.dumps({"players": [player("Milk", "302", 9100)]}))
         root = self.snapshot.parent / "export"

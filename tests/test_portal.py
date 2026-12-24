@@ -132,6 +132,8 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(client.get("/", base_url="https://jet.uiucirs.com").status_code, 200)
         self.assertEqual(client.get("/", base_url="https://evil.example").status_code, 400)
         self.assertEqual(client.get("/auth/discord", base_url="https://jet.uiucirs.com").status_code, 302)
+        self.assertIn('<link rel="canonical" href="https://jet.uiucirs.com/submit/">',
+                      client.get("/submit/", base_url="https://jet.uiucirs.com").text)
         for uri in ("http://jet.uiucirs.com/auth/discord/callback",
                     "https://jet.uiucirs.com.evil.example/auth/discord/callback",
                     "https://jet.uiucirs.com/auth/discord/callback?x=1"):

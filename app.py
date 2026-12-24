@@ -119,12 +119,21 @@ def calendar_file():
                     headers={"Content-Disposition": 'attachment; filename="jet.ics"'})
 
 
+def sitemap():
+    paths = ("/", "/leaderboard/", "/submit/")
+    entries = "".join(f"<url><loc>https://jet.uiucirs.com{path}</loc></url>" for path in paths)
+    return Response('<?xml version="1.0" encoding="UTF-8"?>'
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                    f"{entries}</urlset>", mimetype="application/xml")
+
+
 def create_app(*, portal=False, config=None):
     site = Flask(__name__)
     site.config.update(STANDINGS_FILE=DATA / "standings.json", PORTAL_ENABLED=portal)
     site.add_url_rule("/", view_func=home)
     site.add_url_rule("/leaderboard/", view_func=leaderboard, strict_slashes=False)
     site.add_url_rule("/jet.ics", view_func=calendar_file)
+    site.add_url_rule("/sitemap.xml", view_func=sitemap)
     if portal:
         from portal import init_portal
 

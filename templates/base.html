@@ -8,6 +8,10 @@
   <meta name="theme-color" content="#105aa1">
   <title>{% block title %}J.E.T. — {{ event.name }} {{ event.day.year }}{% endblock %}</title>
   <meta name="description" content="{{ description }}">
+  {% set canonical_paths = {'home': '/', 'leaderboard': '/leaderboard/', 'portal.submit': '/submit/'} %}
+  {% if request.endpoint in canonical_paths %}
+    <link rel="canonical" href="https://jet.uiucirs.com{{ canonical_paths[request.endpoint] }}">
+  {% endif %}
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ self.title() }}">
   <meta property="og:description" content="{{ description }}">
