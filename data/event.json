@@ -1,0 +1,42 @@
+{
+  "name": "January Enterrium Tournament",
+  "game": "maimai DX",
+  "ticket": "JET-411892",
+  "date": "2027-01-30",
+  "venue": "Enterrium",
+  "mall": "Woodfield Mall",
+  "street": "2 Woodfield Mall, Unit A",
+  "city": "Schaumburg, IL",
+  "zip": "60173",
+  "event_fee": null,
+  "player_cap": 16,
+  "spectator_entry": "Free",
+  "registration_closes": null,
+  "application_deadline": null,
+  "hosts": [
+    {"name": "Illini Rhythm Syndicate", "logo": "irs.webp", "url": "https://uiucirs.com/"},
+    {"name": "Chicagoland Evolved", "logo": "chicagoland_evolved.webp", "url": "https://discord.gg/46KkzgtTJD"},
+    {"name": "Enterrium", "logo": "enterrium.webp", "url": "https://www.enterrium.info/", "wordmark": true}
+  ],
+  "staff": [
+    {"name": "SheffyMX", "role": "Tournament Director", "avatar": "SheffyMX.webp"},
+    {"name": "chizu", "role": "Organizing Staff", "avatar": "chizu.webp"},
+    {"name": "Electric", "role": "Organizing Staff", "avatar": "Electric.webp"},
+    {"name": "Luka D. Snots", "role": "Organizing Staff", "avatar": "Luka D. Snots.webp"},
+    {"name": "lutet", "role": "Organizing Staff", "avatar": "lutet.webp"},
+    {"name": "OriginalDankster", "role": "Organizing Staff", "avatar": "OriginalDankster.webp"},
+    {"name": "saltytree", "role": "Organizing Staff", "avatar": "saltytree.webp"},
+    {"name": "willkurr", "role": "Organizing Staff", "avatar": "willkurr.webp"},
+    {"name": "Yani", "role": "Organizing Staff", "avatar": "Yani.webp"}
+  ],
+  "links": {
+    "registration": null,
+    "rules": "https://docs.google.com/document/d/1dSbq6Lj6nakdERJ1iMvcNwObinQ0yfB_/edit?usp=sharing&ouid=102204938936125350152&rtpof=true&sd=true",
+    "qualifiers": "https://forms.gle/cxxwiLPQg9s8oaTdA",
+    "schedule": null,
+    "discord": "https://discord.gg/N4ZYnbXqX",
+    "volunteer": null,
+    "commentary": null,
+    "contact": null
+  }
+}

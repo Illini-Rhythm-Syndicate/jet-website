@@ -1,0 +1,55 @@
+{% from 'icons.html' import icon -%}
+{% set description = event.name ~ ', a ' ~ event.game ~ ' tournament on ' ~ event.day.strftime('%B %d, %Y') ~ ' at ' ~ event.venue ~ ', ' ~ event.mall ~ ', ' ~ event.city ~ '.' -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#105aa1">
+  <title>{% block title %}J.E.T. — {{ event.name }} {{ event.day.year }}{% endblock %}</title>
+  <meta name="description" content="{{ description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta property="og:image" content="{{ url_for('static', filename='images/share.jpg', _external=true) }}">
+  <meta property="og:image:alt" content="J.E.T. — {{ event.name }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{ url_for('static', filename='images/jet.ico') }}" sizes="16x16 24x24 32x32 48x48 64x64 96x96">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/figtree.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='images/sky.webp') }}" as="image">
+  <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body>
+  {% include 'icons.html' %}
+  <a href="#content" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="J.E.T. home">
+        <img src="{{ url_for('static', filename='images/JET-wordmark.svg') }}" alt="J.E.T." width="110" height="34">
+      </a>
+      <nav aria-label="Main">
+        <a href="{{ url_for('home') }}" {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Event Info</a>
+        <a href="{{ url_for('leaderboard') }}" {% if request.endpoint == 'leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content">{% block content %}{% endblock %}</main>
+  <footer>
+    <div class="wrap footer-inner">
+      <span>J.E.T. &nbsp;·&nbsp; {{ event.name }} {{ event.day.year }}</span>
+      <details class="credits">
+        <summary>Artwork credits {{ icon('down', 14) }}</summary>
+        <p>Aircraft based on <a href="https://commons.wikimedia.org/wiki/File:ANA_777-300_(JA757A).jpg">ANA 777-300 (JA757A)</a>
+          by <a href="https://www.flickr.com/photos/143081994@N02/32988061200/">muroi8210</a>,
+          redrawn with J.E.T. lettering. Original and adaptation licensed under
+          <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.
+          Sky adapted from <a href="https://www.pexels.com/photo/white-clouds-531767/">Pixabay on Pexels</a>
+          and <a href="https://images.unsplash.com/photo-1517758478390-c89333af4642">Unsplash</a>.
+        </p>
+      </details>
+    </div>
+  </footer>
+</body>
+</html>

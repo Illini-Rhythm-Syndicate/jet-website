@@ -1,0 +1,27 @@
+{
+  "preview": true,
+  "updated_at": null,
+  "qualifying_spots": 16,
+  "players": [
+    {"name": "Derakkuma", "achievement": "302.9843", "dx_score": 9442},
+    {"name": "Shama", "achievement": "302.9567", "dx_score": 9386},
+    {"name": "Milk", "achievement": "302.9260", "dx_score": 9407},
+    {"name": "Akatsuki", "achievement": "302.8712", "dx_score": 9350},
+    {"name": "Ras", "achievement": "302.8506", "dx_score": 9299},
+    {"name": "Kohaku", "achievement": "302.7864", "dx_score": 9284},
+    {"name": "Owl", "achievement": "302.7501", "dx_score": 9302},
+    {"name": "Chiffon", "achievement": "302.7089", "dx_score": 9214},
+    {"name": "Otohime", "achievement": "302.6729", "dx_score": 9183},
+    {"name": "Momo", "achievement": "302.6440", "dx_score": 9202},
+    {"name": "Salt", "achievement": "302.6002", "dx_score": 9147},
+    {"name": "Tristan", "achievement": "302.5516", "dx_score": 9166},
+    {"name": "Limekkuma", "achievement": "302.4981", "dx_score": 9127},
+    {"name": "Lemonkkuma", "achievement": "302.4533", "dx_score": 9182},
+    {"name": "Kanadera", "achievement": "302.3870", "dx_score": 9065},
+    {"name": "Sigurd", "achievement": "302.3225", "dx_score": 9091},
+    {"name": "Brûlée", "achievement": "302.3017", "dx_score": 9104},
+    {"name": "Hannah", "achievement": "302.2186", "dx_score": 9048},
+    {"name": "Tokiya", "achievement": "302.1742", "dx_score": 9028},
+    {"name": "Sasha", "achievement": "302.0983", "dx_score": 9053}
+  ]
+}

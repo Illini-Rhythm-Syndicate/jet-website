@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 470" fill="none">
+  <mask id="gap">
+    <path fill="white" d="M0 0h1440v470H0z"/>
+    <circle cx="1120" cy="182" r="28" fill="black"/>
+  </mask>
+  <g stroke="#fff" stroke-dasharray="8 9" stroke-width="2" stroke-linecap="round" opacity=".8" mask="url(#gap)">
+    <path d="M-10 139C105 121 280 278 289 166C295 83 128 182 295 226C379 248 449 238 585 241"/>
+    <path d="M865 246C1087 272 1159 81 1266 119C1360 153 1239 240 1216 168C1199 116 1305 57 1450 63"/>
+  </g>
+  <path fill="white" transform="translate(1120 182) rotate(55) scale(1.15)" d="M0-19c2.2 0 3 3 3 6l.4 7 13.5 9.4v3.7L3.3 3 2.1 13l5.2 3.7V19L0 17.4-7.3 19v-2.3l5.2-3.7-1.2-10L-17 7V3.4l13.6-9.4.4-7c0-3 1-6 3-6Z"/>
+</svg>

@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% macro resource(label, symbol, url, internal=false) %}
+  {% if url %}
+    <a class="resource" href="{{ url }}" {% if not internal %}target="_blank" rel="noopener"{% endif %}>
+      {{ icon(symbol, 21) }} {{ label }} {{ icon('arrow' if internal else 'external', 18) }}
+    </a>
+  {% else %}
+    <div class="resource">{{ icon(symbol, 21) }} {{ label }}</div>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+  <div class="sky event-hero">
+    <img class="flight-path" src="{{ url_for('static', filename='images/flight-path.svg') }}" alt="">
+    <img class="hero-logo" width="928" height="418" alt="J.E.T." fetchpriority="high"
+         src="{{ url_for('static', filename='images/JET-logo-transparent.svg') }}">
+    <h1>
+      <span class="sr-only">{{ event.name }}</span>
+      <img src="{{ url_for('static', filename='images/title-event.svg') }}" width="1360" height="104" alt="">
+      <img src="{{ url_for('static', filename='images/title-tournament.svg') }}" width="867" height="104" alt="">
+    </h1>
+  </div>
+
+  <div class="wrap">
+    <section class="boarding-pass" aria-label="Event at a glance">
+      <dl>
+        <div>
+          <dt><span>{{ icon('calendar', 25) }}</span>Date</dt>
+          <dd><time datetime="{{ event.date }}">{{ event.day.strftime('%a, %B %d, %Y') }}</time></dd>
+        </div>
+        <div>
+          <dt><span>{{ icon('pin', 26) }}</span>Location</dt>
+          <dd>{{ event.venue }} <b>·</b> {{ event.city }}</dd>
+        </div>
+        <div>
+          <dt><span><img class="game-icon" src="{{ url_for('static', filename='images/derakkuma.svg') }}" alt="" width="34" height="34"></span>Game</dt>
+          <dd>{{ event.game }}</dd>
+        </div>
+      </dl>
+      <div class="stub">
+        <span class="barcode"></span>
+        {{ event.ticket }}
+      </div>
+    </section>
+
+    <div class="event-layout">
+      <div class="event-info">
+        <h2 class="section-title">Event Overview</h2>
+        <p>The <strong>{{ event.name }} (J.E.T.)</strong> is a one-day competitive
+          <strong>{{ event.game }}</strong> tournament at {{ event.venue }} in {{ event.mall }}, {{ event.city }}.</p>
+
+        <section class="info-section" id="registration">
+          <h3>{{ icon('ticket', 24) }} Registration</h3>
+          <dl class="fees">
+            <div><dt>Event fee</dt><dd>{{ event.event_fee if event.event_fee != none else 'TBA' }}</dd></div>
+            <div><dt>Player cap</dt><dd>{{ event.player_cap if event.player_cap != none else 'TBA' }}</dd></div>
+            <div><dt>Spectators</dt><dd>{{ event.spectator_entry if event.spectator_entry != none else 'TBA' }}</dd></div>
+          </dl>
+          {% if event.registration_closes %}<p>Registration closes {{ event.registration_closes }}.</p>{% endif %}
+          {% if event.links.registration %}
+            <a class="primary-action" href="{{ event.links.registration }}">Register for J.E.T. {{ icon('external', 17) }}</a>
+          {% endif %}
+        </section>
+      </div>
+
+      <aside aria-labelledby="links-heading" class="resources">
+        <h2 id="links-heading">{{ icon('link', 24) }} Quick Links</h2>
+        {{ resource('Qualifier Leaderboard', 'trophy', url_for('leaderboard'), true) }}
+        {{ resource('Tournament Rules', 'rules', event.links.rules) }}
+        {{ resource('Qualifier Submission', 'upload', event.links.qualifiers) }}
+        {{ resource('Event Schedule', 'clock', event.links.schedule) }}
+        {{ resource('Join Discord', 'discord', event.links.discord) }}
+      </aside>
+
+      <div class="event-info">
+        <section class="info-section">
+          <h3>{{ icon('pin', 24) }} Venue</h3>
+          <address>
+            <strong>{{ event.venue }} at {{ event.mall }}</strong><br>
+            {{ event.street }}, {{ event.city }} {{ event.zip }}
+          </address>
+          <a class="inline-link" href="{{ event.map_url }}" target="_blank" rel="noopener">View on Google Maps {{ icon('external', 16) }}</a>
+        </section>
+      </div>
+    </div>
+
+    <section class="info-section event-info team" aria-label="Tournament staff">
+      <div class="organizers">
+        {% for role in event.staff|map(attribute='role')|unique %}
+          {% set director = role == 'Tournament Director' %}
+          <div class="{{ 'director' if director else 'crew' }}">
+            <h2>{{ icon('crown' if director else 'users', 24) }} {{ role }}</h2>
+            <ul class="staff">
+              {% for member in event.staff|selectattr('role', 'equalto', role) %}
+                <li>
+                  {% if member.avatar %}
+                    <img src="{{ url_for('static', filename='images/staff/' ~ member.avatar) }}"
+                         alt="" width="68" height="68" loading="lazy">
+                  {% endif %}
+                  <strong>{{ member.name }}</strong>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% else %}
+          <p>Tournament staff will be announced here.</p>
+        {% endfor %}
+      </div>
+      {% if event.links.contact %}
+        <a class="inline-link" href="{{ event.links.contact }}">Contact the organizers {{ icon('external', 16) }}</a>
+      {% endif %}
+    </section>
+
+    <section class="info-section event-info volunteers">
+      <h2>{{ icon('heart', 24) }} Volunteers</h2>
+      <div class="applications">
+        {{ resource('Volunteer application', 'users', event.links.volunteer) }}
+        {{ resource('Commentary application', 'mic', event.links.commentary) }}
+      </div>
+      {% if event.application_deadline %}<p>Applications close {{ event.application_deadline }}.</p>{% endif %}
+    </section>
+
+    <section class="info-section" aria-labelledby="hosts-heading">
+      <h2 id="hosts-heading">{{ icon('handshake', 24) }} Hosted By</h2>
+      <div class="hosts">
+        {% for host in event.hosts %}
+          <a href="{{ host.url }}" target="_blank" rel="noopener"{% if host.wordmark %} class="wordmark"{% endif %}>
+            <img src="{{ url_for('static', filename='images/affiliates/' ~ host.logo) }}" alt="" loading="lazy">
+            <span>{{ host.name }} {{ icon('external', 15) }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

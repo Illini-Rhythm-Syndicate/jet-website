@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.pytest_cache/
+/_site/
+# The HVD license permits use but forbids redistribution of the font.
+/JET-oldassets/HVD-Comic-Serif-Pro.zip

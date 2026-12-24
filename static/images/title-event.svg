@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="123 -2 1360 104" fill="white" fill-rule="evenodd">
+  <title>January Enterrium</title>
+  <g id="January" transform="translate(123 0)">
+    <path d="M30.5 0H51.5V67C51.5 89 42 97.5 21.5 97.5C13 97.5 6 95.6 0 93L6.5 74C11.7 76.7 16.2 78 21 78C28.2 78 30.5 75.7 30.5 66Z" />
+    <path transform="translate(57)" d="M0 95L32 0H56L88 95H66L59.5 74.5H28L21.3 95ZM34 55.5H53.5L43.8 26Z" />
+    <path transform="translate(152)" d="M0 95V0H25L55 57V0H75V95H52.3L20.2 33.3V95Z" />
+    <path transform="translate(243)" d="M0 0H20.7V54.8C20.7 72.8 24.4 78.5 38 78.5S55.4 72.8 55.4 54.8V0H76V55C76 85.5 63.7 97.3 38 97.3S0 85.5 0 55Z" />
+    <path transform="translate(325)" d="M0 95L32 0H56L88 95H66L59.5 74.5H28L21.3 95ZM34 55.5H53.5L43.8 26Z" />
+    <path transform="translate(420)" d="M0 95V0H33C56 0 68 9.4 68 29.5C68 44.2 62.3 52.4 51.7 56.8L76 95H51.7L28.8 60H20.7V95ZM20.7 41.2H32C43.5 41.2 47 38.6 47 30S43.5 18.8 32 18.8H20.7Z" />
+    <path transform="translate(490)" d="M0 0H23L40 36.2L57.6 0H81L50.8 59V95H29.8V59Z" />
+  </g>
+  <g id="Enterrium" transform="translate(729)">
+    <path d="M0 0H73V20H0ZM0 37.5H73V57.5H0ZM0 75H73V95H0Z" />
+    <path d="M87 0H106L139.5 57V0H158V95H139L105.5 38V95H87Z" />
+    <path d="M173 0H246V20H218.7V95H200.3V20H173Z" />
+    <path d="M260 0H333V20H260ZM260 37.5H333V57.5H260ZM260 75H333V95H260Z" />
+    <path transform="translate(348)" d="M0 0H63L72.5 10V48L63 58H54L76 94L68 101H58L32.8 58H18V95H0ZM18 19.5V39H54.5V19.5Z" />
+    <path transform="translate(435.5)" d="M0 0H63L72.5 10V48L63 58H54L76 94L68 101H58L32.8 58H18V95H0ZM18 19.5V39H54.5V19.5Z" />
+    <path d="M523 0H541V95H523Z" />
+    <path d="M556 0H574V75.5H605V0H623V85.5L614 95H565L556 85.5Z" />
+    <path d="M638 95V10L647 0H745L754 10V95H736V19.5H705V95H687V19.5H656V95Z" />
+  </g>
+</svg>

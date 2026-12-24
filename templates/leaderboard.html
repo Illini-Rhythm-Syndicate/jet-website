@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Qualifier Leaderboard — J.E.T. {{ event.day.year }}{% endblock %}
+{% block content %}
+  <div class="sky rankings-hero">
+    <img class="flight-path" src="{{ url_for('static', filename='images/flight-path.svg') }}" alt="">
+    <div class="eyebrow">J.E.T. {{ event.day.year }} &nbsp; / &nbsp; {{ event.game }}</div>
+    <h1>Qualifier Leaderboard</h1>
+  </div>
+
+  <div class="wrap leaderboard-wrap">
+    <section class="standings" aria-labelledby="rank-heading">
+      <div class="standings-toolbar">
+        <h2 id="rank-heading" class="section-title">Standings</h2>
+        {% if board.preview and board.rows %}
+          <p class="preview"><strong>Preview</strong> Sample scores only</p>
+        {% elif board.updated %}
+          <p>Updated <time datetime="{{ board.updated.isoformat() }}">{{ board.updated.strftime('%b %d, %Y at %-I:%M %p %Z') }}</time></p>
+        {% endif %}
+      </div>
+      {% if board.rows %}
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Player</th>
+              <th scope="col">Achievement</th>
+              <th scope="col">DX Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for player in board.rows %}
+              <tr class="player">
+                <td>
+                  {% if player.rank <= 3 %}
+                    <span class="medal place-{{ player.rank }}">{{ icon('medal', 34) }}<span>{{ player.rank }}</span></span>
+                  {% else %}{{ player.rank }}{% endif %}
+                </td>
+                <th scope="row"><bdi>{{ player.name }}</bdi></th>
+                <td>{{ '%.4f'|format(player.achievement) }}%</td>
+                <td>{{ '{:,}'.format(player.dx_score) }}</td>
+              </tr>
+              {% if board.cutoff == loop.index and not loop.last %}
+                <tr class="qualifying-line"><td colspan="4"><span>Qualifying line</span></td></tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      {% elif board.unavailable %}
+        <p class="empty">Rankings are temporarily unavailable. Please check back later.</p>
+      {% else %}
+        <p class="empty">Qualifier results will appear here once scores are posted.</p>
+      {% endif %}
+    </section>
+    <a class="inline-link back" href="{{ url_for('home') }}">{{ icon('arrow', 18) }} Back to event info</a>
+  </div>
+{% endblock %}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="370 -2 867 104" fill="white" fill-rule="evenodd">
+  <title>Tournament</title>
+  <g id="Tournament" transform="translate(370)">
+    <path d="M0 0H79V19.5H50V95H29V19.5H0Z" />
+    <path transform="translate(80)" d="M40.7 -1.8C68.1 -1.8 81.4 14.5 81.4 47.5S68.1 97 40.7 97S0 80.5 0 47.5S13.3 -1.8 40.7 -1.8ZM40.7 17C25.7 17 21.4 26 21.4 47.5S25.7 78 40.7 78S60 69 60 47.5S55.7 17 40.7 17Z" />
+    <path transform="translate(173)" d="M0 0H20.7V54.8C20.7 72.8 24.4 78.5 38 78.5S55.4 72.8 55.4 54.8V0H76V55C76 85.5 63.7 97.3 38 97.3S0 85.5 0 55Z" />
+    <path transform="translate(266)" d="M0 95V0H33C56 0 68 9.4 68 29.5C68 44.2 62.3 52.4 51.7 56.8L76 95H51.7L28.8 60H20.7V95ZM20.7 41.2H32C43.5 41.2 47 38.6 47 30S43.5 18.8 32 18.8H20.7Z" />
+    <path transform="translate(348)" d="M0 95V0H25L55 57V0H75V95H52.3L20.2 33.3V95Z" />
+    <path transform="translate(430)" d="M0 95L32 0H56L88 95H66L59.5 74.5H28L21.3 95ZM34 55.5H53.5L43.8 26Z" />
+    <path transform="translate(524.5)" d="M0 95V0H23.5L45 43L66.5 0H90V95H69.7V37.2L51 72H38.8L20.3 37.2V95Z" />
+    <path transform="translate(631)" d="M0 0H62V19H20.5V36.4H56V55.5H20.5V75.6H62V95H0Z" />
+    <path transform="translate(705.5)" d="M0 95V0H25L55 57V0H75V95H52.3L20.2 33.3V95Z" />
+    <path transform="translate(788)" d="M0 0H79V19.5H50V95H29V19.5H0Z" />
+  </g>
+</svg>

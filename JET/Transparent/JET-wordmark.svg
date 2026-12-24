@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     width="857" height="265" viewBox="386 225 857 265" role="img" aria-labelledby="title description">
+<title id="title">J.E.T. | January Enterrium Tournament / Wordmark</title>
+<desc id="description">Orange lettering with the three-bar E on a transparent background.</desc>
+<g id="wordmark" inkscape:groupmode="layer" inkscape:label="J.E.T.">
+  <defs>
+    <linearGradient id="orange" gradientUnits="userSpaceOnUse" x1="0" y1="246" x2="0" y2="467">
+      <stop stop-color="#ffb75e"/>
+      <stop offset=".44" stop-color="#ffa83e"/>
+      <stop offset="1" stop-color="#ff9019"/>
+    </linearGradient>
+    <linearGradient id="tangerine" gradientUnits="userSpaceOnUse" x1="0" y1="395" x2="0" y2="464">
+      <stop stop-color="#ffa935"/>
+      <stop offset="1" stop-color="#ff951f"/>
+    </linearGradient>
+  </defs>
+  <g id="JET" aria-label="J.E.T." transform="rotate(1.82 803 351)" fill="url(#orange)" stroke="#07090d" stroke-width="9" stroke-linejoin="round">
+    <path id="J" d="M403 424Q402 422 404 420C411 413 434 392 440 390Q444 388 448 393C455 402 463 410 473 410C482 410 487 404 487 393C487 357 486.8 333 486 309C476 309 461 310 455 309Q452 309 451 305C449 297 448 268 448 259Q448 255 452 254C478 249 530 248 562 249Q566 249 567 253C570 266 571 292 571 304Q571 307 568 307.5L552 310C553 339 554 364 553 392C552 450 514 471 479 471C441 471 416 447 403 424Z"/>
+    <g id="three-bar-E">
+      <rect x="675.5" y="249" width="165" height="53" rx="4"/>
+      <rect x="698" y="328" width="120" height="53" rx="4"/>
+      <rect x="672.5" y="407" width="171" height="53" rx="4"/>
+    </g>
+    <path id="T" d="M950 251C976 247 1094 244 1138 244Q1142 244 1142 248L1143 332Q1143 336 1139 336L1097 335Q1093 335 1093 331L1090 300L1075 300C1075 324 1078 387 1079 409L1106 409Q1111 409 1111 414C1112.5 426 1113 444 1112.5 454Q1112.5 458 1108 458C1081 460 1006 460 986 459Q982 459 982 455L983 417Q983 412 987 412L1017 410L1015 300L1000 300L999 332Q999 336 995 336L949 335Q945 335 945 331C944 310 945 272 947 255Q947 252 950 251Z"/>
+    <g id="periods" fill="url(#tangerine)">
+      <path d="M582 429C581.6 410 595 397 614 397C634 397 650 412 650 430C650 450 638 463 617 463C595 463 582.5 451 582 429Z"/>
+      <path d="M864 429C863.6 410 877 397 896 397C916 397 932 412 932 430C932 450 920 463 899 463C877 463 864.5 451 864 429Z"/>
+      <path d="M1163 429C1162.6 410 1176 397 1195 397C1215 397 1231 412 1231 430C1231 450 1219 463 1198 463C1176 463 1163.5 451 1163 429Z"/>
+    </g>
+  </g>
+</g>
+</svg>
