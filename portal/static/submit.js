@@ -1,6 +1,5 @@
 const form = document.querySelector("#scores");
 const player = form.querySelector('[name="name"]');
-const verified = form.querySelector('[name="verified"]');
 const confirmButton = form.querySelector(".primary-action");
 const error = document.querySelector("#submit-error");
 const dialog = document.querySelector("#photo-dialog");
@@ -74,8 +73,7 @@ function summarize() {
   document.querySelector("#progress").textContent = `${scores.length} of ${cards.length} charts`;
   document.querySelector("#total-achievement").textContent = complete ? `${(total(0) / 10000).toFixed(4)}%` : "—";
   document.querySelector("#total-dx").textContent = complete ? total(1).toLocaleString("en-US") : "—";
-  const changed = player.value.trim() !== player.defaultValue || cards.some(card => card.data.draft);
-  confirmButton.disabled = !complete || !changed || !player.value.trim() || !verified.checked;
+  confirmButton.disabled = !complete || !player.value.trim();
 }
 
 async function changePhoto(card, file) {
@@ -93,7 +91,6 @@ async function changePhoto(card, file) {
   card.busy = card.input.disabled = card.discard.disabled = true;
   card.achievement.disabled = card.dx.disabled = true;
   card.status.textContent = file ? "Reading your photo…" : "Removing photo…";
-  verified.checked = false;
   summarize();
   try {
     const {upload, discard} = card.element.dataset;
@@ -107,7 +104,6 @@ async function changePhoto(card, file) {
     card.busy = card.input.disabled = card.discard.disabled = false;
     card.achievement.disabled = card.dx.disabled = !card.data.draft;
     card.element.ariaBusy = "false";
-    verified.checked = false;
     summarize();
   }
 }
@@ -136,8 +132,7 @@ for (const card of cards) {
   });
 }
 
-form.addEventListener("input", event => {
-  if (event.target !== verified) verified.checked = false;
+form.addEventListener("input", () => {
   error.textContent = "";
   summarize();
 });

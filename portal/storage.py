@@ -117,8 +117,6 @@ def confirm(user, form):
     name = form.get("name", "").strip()
     if not 1 <= len(name) <= 32 or any(unicodedata.category(c) in ("Cc", "Cf") for c in name):
         raise ValueError("Enter a player name between 1 and 32 characters.")
-    if form.get("verified") != "yes":
-        raise ValueError("Check your results and confirm that they are yours.")
 
     # Match each displayed photo under the same write lock as the score changes.
     # A stale tab must never publish numbers against a newly uploaded screenshot.
@@ -153,10 +151,11 @@ def confirm(user, form):
                    WHERE photo_id=?""", (value, dx, draft["photo_id"])
             )
             changed += 1
-        conn.execute(
-            """INSERT INTO players VALUES (?, ?, ?) ON CONFLICT(discord_id) DO UPDATE
-               SET name=excluded.name, updated=excluded.updated""", (user, name, int(time.time()))
-        )
+        if changed or name != player_name(user):
+            conn.execute(
+                """INSERT INTO players VALUES (?, ?, ?) ON CONFLICT(discord_id) DO UPDATE
+                   SET name=excluded.name, updated=excluded.updated""", (user, name, int(time.time()))
+            )
     return changed
 
 

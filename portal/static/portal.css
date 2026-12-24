@@ -53,12 +53,12 @@ button:disabled { cursor: not-allowed; }
 }
 
 /* Image review and score entry */
-.account, .account form, .account span, .confirmation, .confirmation label, .photo-controls, .choose-photo {
+.account, .account form, .account span, .photo-controls, .choose-photo {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.account, .confirmation { justify-content: space-between; flex-wrap: wrap; }
+.account { justify-content: space-between; flex-wrap: wrap; }
 .account form { gap: 18px; font-size: 14px; }
 .account span { gap: 7px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
 .text-button { color: var(--blue); font-size: 14px; font-weight: 700; }
@@ -133,9 +133,7 @@ button:disabled { cursor: not-allowed; }
 .submission-summary strong, .submission-summary b { color: white; font-size: 17px; font-variant-numeric: tabular-nums; }
 .submission-summary strong { margin-right: auto; }
 .submission-summary b { margin-left: 6px; }
-.confirmation { margin-top: 22px; gap: 16px; }
-.confirmation label { font-size: 15px; cursor: pointer; }
-.confirmation input { accent-color: var(--blue); margin: 0; width: 18px; height: 18px; flex: none; }
+.confirmation { display: flex; justify-content: flex-end; margin-top: 22px; }
 .confirmation .primary-action { margin: 0; font-weight: 750; font-size: 16px; }
 .confirmation button:disabled { color: #53667f; background: #e7edf5; }
 #submit-error:not(:empty) { color: #b12436; font-weight: 650; margin-top: 14px; }

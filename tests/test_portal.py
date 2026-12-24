@@ -57,7 +57,7 @@ class PortalTests(unittest.TestCase):
         return response.json
 
     def submission(self, name="Test pilot", scores=("100.1111", "100.2222", "100.3333"), dx=2000):
-        data = {"name": name, "verified": "yes"}
+        data = {"name": name}
         for slot, score in zip(CHARTS, scores, strict=True):
             data[f"{slot}_photo"] = self.upload(slot)["photo"]
             data[f"{slot}_achievement"] = score
@@ -170,12 +170,13 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(self.post("/submit/q1/discard", photo=card["photo"]).json, {})
         self.assertEqual(self.client.get(card["url"]).status_code, 404)
 
-    def test_confirmation_is_required_and_corrections_publish_atomically(self):
+    def test_complete_scores_publish_without_a_checkbox(self):
         self.sign_in()
+        self.assertNotIn('type="checkbox"', self.client.get("/submit/").text)
         with patch("portal.read_score", return_value=(999999, 2123, "")):
             data = self.submission(name="<Pilot>")
         data.update(q1_achievement="100.1234%", q1_dx="2,134")
-        for invalid in ({"verified": ""}, {"name": " "}, {"name": "A" * 33},
+        for invalid in ({"name": " "}, {"name": "A" * 33}, {"q2_dx": ""}, {"q1_achievement": ""},
                         {"q3_achievement": "101.0001"}, {"q3_dx": "2341"}):
             self.assertEqual(self.post("/submit/confirm", **(data | invalid)).status_code, 400)
         self.assertIn("once scores are posted", self.visitor.get("/leaderboard/").text)
@@ -191,6 +192,17 @@ class PortalTests(unittest.TestCase):
         other_worker = create_app(portal=True, config=self.config)
         self.assertEqual(other_worker.secret_key, self.site.secret_key)
         self.assertIn("300.6789%", other_worker.test_client().get("/leaderboard/").text)
+
+    def test_confirming_unchanged_results_preserves_update_time(self):
+        self.sign_in()
+        data = self.submission()
+        self.assertEqual(self.post("/submit/confirm", **data).status_code, 200)
+        with self.site.app_context(), storage.db() as db:
+            db.execute("UPDATE players SET updated=123456")
+        photos = {key: value for key, value in data.items() if key.endswith("_photo")}
+        self.assertEqual(self.post("/submit/confirm", name=data["name"], **photos).status_code, 200)
+        with self.site.app_context():
+            self.assertEqual(storage.standings(None)["updated"].timestamp(), 123456)
 
     def test_missing_replaced_and_expired_photos_block_confirmation(self):
         self.sign_in()
@@ -215,7 +227,7 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(worse["best"], 1001111)
         self.assertIn("300.6666%", self.visitor.get("/leaderboard/").text)
         self.assertEqual(self.post(
-            "/submit/confirm", name="Pilot", verified="yes",
+            "/submit/confirm", name="Pilot",
             q1_photo=worse["photo"], q1_achievement="99.1", q1_dx="2200",
             q2_photo=better["photo"], q2_achievement="100.3333", q2_dx="1999",
             q3_photo=data["q3_photo"],
