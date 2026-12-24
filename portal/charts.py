@@ -12,6 +12,7 @@ class Chart:
     level: str
     kind: str
     notes: int
+    cover: str
 
     @property
     def max_dx(self):
@@ -20,9 +21,9 @@ class Chart:
 
 CHARTS = {
     chart.slot: chart for chart in (
-        Chart("q1", "宵の鳥", "13.6", "DX", 746),
-        Chart("q2", "Mare Maris", "13.9", "Standard", 856),
-        Chart("q3", "ULTRA POWER", "13.5", "DX", 780),
+        Chart("q1", "宵の鳥", "13.6", "DX", 746, "yoi-no-tori.webp"),
+        Chart("q2", "Mare Maris", "13.9", "Standard", 856, "mare-maris.webp"),
+        Chart("q3", "ULTRA POWER", "13.5", "DX", 780, "ultra-power.webp"),
     )
 }
 

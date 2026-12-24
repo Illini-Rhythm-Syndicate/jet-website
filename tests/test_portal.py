@@ -124,6 +124,18 @@ class PortalTests(unittest.TestCase):
         self.assertEqual(self.post("/submit/q4/photo").status_code, 404)
         self.assertEqual(self.client.get("/", base_url="http://untrusted.example").status_code, 400)
 
+    def test_chart_covers_on_overview_and_submission_form(self):
+        self.sign_in()
+        for client in (self.visitor, self.client):
+            page = client.get("/submit/").text
+            self.assertEqual(page.count('class="chart-cover"'), len(CHARTS))
+            for chart in CHARTS.values():
+                url = f"/submit/static/charts/{chart.cover}"
+                self.assertIn(f'src="{url}"', page)
+                with client.get(url) as image:
+                    self.assertEqual(image.status_code, 200)
+                    self.assertEqual(image.mimetype, "image/webp")
+
     def test_invalid_uploads_and_rate_limit(self):
         self.sign_in()
         with patch("portal.read_score") as inference:

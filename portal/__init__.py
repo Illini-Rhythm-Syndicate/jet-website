@@ -45,6 +45,7 @@ def settings(root):
 def init_portal(site, config):
     site.config.update(
         DATABASE=Path(site.instance_path) / "qualifiers.sqlite3",
+        TEMPLATES_AUTO_RELOAD=True,
         MAX_CONTENT_LENGTH=PHOTO_LIMIT + 65536,
         MAX_FORM_PARTS=20, MAX_FORM_MEMORY_SIZE=128 * 1024,
         SESSION_COOKIE_NAME="jet_portal", SESSION_COOKIE_HTTPONLY=True,

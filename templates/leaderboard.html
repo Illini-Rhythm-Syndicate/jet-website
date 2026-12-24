@@ -55,7 +55,10 @@
         </table>
         {% if config.PORTAL_ENABLED %}
           <div class="rank-note">
-            <span>Ties use Q2 achievement, then Q1.</span>
+            <span>Ties use achievement on
+              <span class="tie-chart">{{ chart_cover(charts.q2, 22) }} {{ charts.q2.title }}</span>,
+              then&nbsp;<span class="tie-chart" lang="ja">{{ chart_cover(charts.q1, 22) }} {{ charts.q1.title }}</span>.
+            </span>
             <time datetime="{{ board.updated.isoformat() }}">Updated {{ board.updated.strftime('%b %d, %Y at %-I:%M %p %Z') }}</time>
           </div>
         {% endif %}

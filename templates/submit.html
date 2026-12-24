@@ -3,7 +3,7 @@
 
 {% macro chart_label(chart) %}
   <div class="chart-label">
-    <span class="chart-number">{{ chart.slot|upper }}</span>
+    {{ chart_cover(chart) }}
     <div>
       <h3{% if chart.slot == 'q1' %} lang="ja"{% endif %}>{{ chart.title }}</h3>
       <span>MASTER {{ chart.level }} · {{ chart.kind }}</span>

@@ -81,13 +81,13 @@ def home():
 def leaderboard():
     event = event_details()
     if current_app.config["PORTAL_ENABLED"]:
-        from portal import standings
+        from portal import CHARTS, standings
 
         board = standings()
         assign_ranks(board["rows"], lambda r: (r["achievement"], r["q2"], r["q1"]))
         spots = event["player_cap"]
         board["cutoff"] = sum(r["rank"] <= spots for r in board["rows"]) if spots else None
-        return render_template("leaderboard.html", event=event, board=board)
+        return render_template("leaderboard.html", event=event, board=board, charts=CHARTS)
 
     try:
         board = load_standings()
