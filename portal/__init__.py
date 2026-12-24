@@ -1,4 +1,4 @@
-"""Opt-in local submission portal. The static Pages exporter never initializes it."""
+"""Discord submission portal for the tournament website and local development."""
 
 import os
 import re

@@ -93,27 +93,37 @@ class SiteTests(unittest.TestCase):
         self.assertIn(b"DTSTART;VALUE=DATE:20270130\r\nDTEND;VALUE=DATE:20270131", response.data)
         self.assertIn(b"LOCATION:Enterrium\\, 2 Woodfield Mall", response.data)
 
-    def test_pages_export(self):
-        self.snapshot.write_text(json.dumps({"players": [player("Milk", "302", 9100)]}))
+    def test_pages_only_publishes_redirects(self):
         root = self.snapshot.parent / "export"
         build_pages(root)
         site = root / "jet-website"
-        home = (site / "index.html").read_text(encoding="utf-8")
-        board = (site / "leaderboard/index.html").read_text(encoding="utf-8")
-        self.assertIn('href="/jet-website/leaderboard/"', home)
-        self.assertIn('href="/jet-website/"', board)
-        self.assertIn("Milk", board)
-        for page in (home, board):
-            self.assertIn('href="/jet-website/static/site.css"', page)
-            self.assertIn("https://illini-rhythm-syndicate.github.io/jet-website/static/images/share.jpg", page)
-        self.assertTrue((site / "static/site.css").is_file())
-        self.assertTrue((site / "jet.ics").is_file())
-        self.assertFalse((site / "data").exists())
+        expected = {
+            "index.html": "https://jet.uiucirs.com/",
+            "leaderboard/index.html": "https://jet.uiucirs.com/leaderboard/",
+            "submit/index.html": "https://jet.uiucirs.com/submit/",
+            "jet.ics/index.html": "https://jet.uiucirs.com/jet.ics",
+            "404.html": "https://jet.uiucirs.com/",
+        }
+        self.assertEqual({p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()},
+                         set(expected))
+        for filename, target in expected.items():
+            with self.subTest(filename=filename):
+                page = (site / filename).read_text(encoding="utf-8")
+                self.assertIn(f'<link rel="canonical" href="{target}">', page)
+                self.assertIn(f'<meta http-equiv="refresh" content="0; url={target}">', page)
+                self.assertIn(f'location.replace("{target}" + location.search + location.hash)', page)
+                self.assertIn(f'<a href="{target}">', page)
 
-    def test_pages_rejects_broken_scores(self):
+    def test_redirect_build_removes_old_site_and_ignores_standings(self):
+        root = self.snapshot.parent / "export"
+        site = root / "jet-website"
+        (site / "static").mkdir(parents=True)
+        (site / "static/site.css").write_text("old styles")
+        (site / "jet.ics").write_text("old calendar")
         self.snapshot.write_text("{")
-        with self.assertLogs(app.logger, level="ERROR"), self.assertRaisesRegex(RuntimeError, "503"):
-            build_pages(self.snapshot.parent / "export")
+        build_pages(root)
+        self.assertFalse((site / "static").exists())
+        self.assertTrue((site / "jet.ics/index.html").is_file())
 
     def test_ranking_order_and_ties(self):
         rows = rank_players([

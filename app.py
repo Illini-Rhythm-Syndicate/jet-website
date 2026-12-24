@@ -132,5 +132,5 @@ def create_app(*, portal=False, config=None):
     return site
 
 
-# GitHub Pages always renders the public snapshot, even on a configured laptop.
+# The default Gunicorn entry point previews the public snapshot without credentials.
 app = create_app()

@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
@@ -29,6 +30,9 @@ def screenshot(fmt="PNG"):
 
 class PortalTests(unittest.TestCase):
     def setUp(self):
+        # Keep upload tests independent of the date when Pages is redeployed.
+        self.clock = self.enterContext(patch("portal.datetime"))
+        self.clock.now.return_value = datetime(2026, 12, 24, tzinfo=timezone.utc)
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
@@ -149,13 +153,11 @@ class PortalTests(unittest.TestCase):
             self.assertEqual(self.post("/auth/logout").status_code, 303)
 
     def test_deadline_boundary(self):
-        from datetime import datetime, timezone
         from portal import submissions_closed
-        with patch("portal.datetime") as clock:
-            clock.now.return_value = datetime(2027, 1, 17, 7, 59, 59, tzinfo=timezone.utc)
-            self.assertFalse(submissions_closed())
-            clock.now.return_value = datetime(2027, 1, 17, 8, 0, tzinfo=timezone.utc)
-            self.assertTrue(submissions_closed())
+        self.clock.now.return_value = datetime(2027, 1, 17, 7, 59, 59, tzinfo=timezone.utc)
+        self.assertFalse(submissions_closed())
+        self.clock.now.return_value = datetime(2027, 1, 17, 8, 0, tzinfo=timezone.utc)
+        self.assertTrue(submissions_closed())
 
     def test_staff_review_permissions_bans_and_removal(self):
         self.site.config["ADMIN_IDS"] = {"111"}
@@ -319,19 +321,20 @@ class PortalTests(unittest.TestCase):
         self.assertIn("Delta", above)
         self.assertLess(below.index("Bravo"), below.index("Alpha"))
 
-    def test_static_export_excludes_private_data_and_portal_routes(self):
+    def test_redirects_exclude_private_data_and_login_forms(self):
         self.sign_in()
         self.assertIn('href="/submit/"', self.client.get("/").text)
         self.assertEqual(self.post("/submit/confirm", **self.submission(name="Private Pilot")).status_code, 200)
         self.assertEqual(app.test_client().get("/submit/").status_code, 404)
         build_pages(self.root / "export")
         site = self.root / "export/jet-website"
-        self.assertFalse((site / "submit").exists())
         self.assertFalse((site / "instance").exists())
-        self.assertIn(event_details()["links"]["qualifiers"], (site / "index.html").read_text())
         for path in site.rglob("*.html"):
-            self.assertNotIn("/submit/", path.read_text())
-            self.assertNotIn("Private Pilot", path.read_text())
+            page = path.read_text(encoding="utf-8")
+            self.assertNotIn(event_details()["links"]["qualifiers"], page)
+            self.assertNotIn("<form", page)
+            self.assertNotIn("/auth/", page)
+            self.assertNotIn("Private Pilot", page)
 
 
 class ScoreReadingTests(unittest.TestCase):

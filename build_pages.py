@@ -1,34 +1,49 @@
-"""Render the Flask routes as a GitHub Pages project site."""
+"""Publish only redirects from the old GitHub Pages URLs to the tournament site."""
 
 from pathlib import Path
-from shutil import copytree, rmtree
-
-from app import app
+from shutil import rmtree
 
 PROJECT = "jet-website"
-BASE_URL = f"https://illini-rhythm-syndicate.github.io/{PROJECT}/"
+ORIGIN = "https://jet.uiucirs.com"
+REDIRECTS = {
+    "index.html": "/",
+    "leaderboard/index.html": "/leaderboard/",
+    "submit/index.html": "/submit/",
+    # Serve the browser redirect as HTML, even for the old calendar download.
+    "jet.ics/index.html": "/jet.ics",
+    "404.html": "/",
+}
+
+
+def redirect_page(target: str) -> str:
+    # The destination is fixed. JS keeps query strings and section links, while
+    # the zero-second refresh also works for crawlers and browsers without JS.
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>J.E.T. — January Enterrium Tournament</title>
+  <link rel="canonical" href="{target}">
+  <script>location.replace("{target}" + location.search + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url={target}">
+</head>
+<body>
+  <p>J.E.T. has moved to <a href="{target}">{target}</a>.</p>
+</body>
+</html>
+"""
 
 
 def build_pages(root: Path) -> None:
-    # Flask uses the path in base_url as SCRIPT_NAME for links and social previews.
-    client = app.test_client()
-    pages = {}
-    for route in ("/", "/leaderboard/", "/jet.ics"):
-        response = client.get(route, base_url=BASE_URL)
-        if response.status_code != 200:
-            raise RuntimeError(f"Failed to render {route}: {response.status}")
-        filename = route.lstrip("/") + ("index.html" if route.endswith("/") else "")
-        pages[filename] = response.data
-
     output = root / PROJECT
     if output.exists():
         rmtree(output)
-    copytree(app.static_folder, output / "static")
-    for filename, data in pages.items():
+    for filename, route in REDIRECTS.items():
         path = output / filename
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        path.write_text(redirect_page(ORIGIN + route), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    build_pages(Path(app.root_path) / "_site")
+    build_pages(Path(__file__).resolve().parent / "_site")
