@@ -117,7 +117,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn('href="/jet-website/"', board)
         self.assertIn("Milk", board)
         for page in (home, board):
-            self.assertIn('href="/jet-website/static/site.css"', page)
+            self.assertIn('href="/jet-website/static/site.css?v=heading-spacing-1"', page)
             self.assertIn("https://illini-rhythm-syndicate.github.io/jet-website/static/images/share.jpg", page)
         self.assertTrue((site / "static/site.css").is_file())
         self.assertTrue((site / "jet.ics").is_file())
